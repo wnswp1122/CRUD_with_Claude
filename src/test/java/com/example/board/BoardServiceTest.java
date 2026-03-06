@@ -10,7 +10,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -55,6 +59,26 @@ class BoardServiceTest {
 
         // then
         verify(boardRepository).save(board);
+    }
+
+    @Test
+    @DisplayName("게시글 목록 조회 성공")
+    void findAll() {
+        // given
+        Board board = new Board();
+        board.setTitle("제목");
+        board.setAuthor("작성자");
+        board.setContent("내용");
+
+        Page<Board> page = new PageImpl<>(List.of(board));
+        given(boardRepository.findAll(any(PageRequest.class))).willReturn(page);
+
+        // when
+        Page<Board> result = boardService.findAll(PageRequest.of(0, 10));
+
+        // then
+        assertThat(result.getContent()).hasSize(1);
+        assertThat(result.getContent().get(0).getTitle()).isEqualTo("제목");
     }
 
     @Test
@@ -113,6 +137,23 @@ class BoardServiceTest {
     }
 
     @Test
+    @DisplayName("존재하지 않는 게시글 수정 시 BoardNotFoundException 발생")
+    void update_notFound() {
+        // given
+        given(boardRepository.findById(999L)).willReturn(Optional.empty());
+
+        Board updateRequest = new Board();
+        updateRequest.setTitle("수정된 제목");
+        updateRequest.setAuthor("작성자");
+        updateRequest.setContent("수정된 내용");
+
+        // when & then
+        assertThatThrownBy(() -> boardService.update(999L, updateRequest))
+                .isInstanceOf(BoardNotFoundException.class)
+                .hasMessageContaining("999");
+    }
+
+    @Test
     @DisplayName("게시글 삭제 성공")
     void delete() {
         // given
@@ -128,5 +169,17 @@ class BoardServiceTest {
 
         // then
         verify(boardRepository).delete(board);
+    }
+
+    @Test
+    @DisplayName("존재하지 않는 게시글 삭제 시 BoardNotFoundException 발생")
+    void delete_notFound() {
+        // given
+        given(boardRepository.findById(999L)).willReturn(Optional.empty());
+
+        // when & then
+        assertThatThrownBy(() -> boardService.delete(999L))
+                .isInstanceOf(BoardNotFoundException.class)
+                .hasMessageContaining("999");
     }
 }
