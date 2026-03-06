@@ -42,4 +42,10 @@ public class Board {
     @LastModifiedDate
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    public void updateFrom(Board other) {
+        this.title = other.title;
+        this.author = other.author;
+        this.content = other.content;
+    }
 }

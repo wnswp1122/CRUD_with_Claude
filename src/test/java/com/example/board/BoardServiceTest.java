@@ -3,7 +3,7 @@ package com.example.board;
 import com.example.board.entity.Board;
 import com.example.board.exception.BoardNotFoundException;
 import com.example.board.repository.BoardRepository;
-import com.example.board.service.BoardService;
+import com.example.board.service.BoardServiceImpl;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,7 +36,7 @@ class BoardServiceTest {
     private BoardRepository boardRepository;
 
     @InjectMocks
-    private BoardService boardService;
+    private BoardServiceImpl boardService;
 
     @Test
     @DisplayName("게시글 저장 성공")
